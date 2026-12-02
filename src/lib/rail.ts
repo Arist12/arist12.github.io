@@ -1,6 +1,6 @@
 // The looks of the article rail (ArticleRail.astro, rail.css). A post picks one with `rail:` in its metadata.
 // - candle (the default): a star marks the part being read; a candle on its candlestick burns down as the
-//   page is read, and goes out at the end.
+//   page is read, and goes out at the end. Its figure counts down what is left, from 100% to 0%.
 // - manuscript: numbered in red like a rubricated page; a pointing hand marks the part being read, a quill
 //   draws the line of progress.
 // - heraldry: a shield for every part; a sword's blade fills as the page is read.

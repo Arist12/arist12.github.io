@@ -13,8 +13,8 @@
   --accent: #3157cf;
   --line: #e6e6e9;
   --serif: "Instrument Serif", Georgia, serif;
-  /* The voice of titles: an article's title and headings, its rail, and the titles in the Writing list.
-     Running text stays in Inter. */
+  /* The voice of titles: an article's title, here and in the Writing list, and its rail. Everything in the
+     text column, headings included, stays in Inter. */
   --book: "EB Garamond Variable", "EB Garamond", Garamond, Georgia, serif;
   /* Code. */
   --mono: "Geist Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
@@ -416,10 +416,9 @@ p {
   gap: 8px;
   margin-top: 12px;
   color: #8b8e97;
-  font-family: var(--book);
-  font-size: 1rem;
-  font-variant-numeric: oldstyle-nums;
-  line-height: 1.5;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
 }
 .writing-page,
 .article-page {
@@ -468,10 +467,8 @@ p {
   gap: 10px;
   margin-top: 23px;
   color: var(--muted);
-  font-family: var(--book);
-  font-size: 1.0625rem;
-  font-variant-numeric: oldstyle-nums;
-  line-height: 1.5;
+  font-size: 0.8125rem;
+  line-height: 1.7;
 }
 .article-header h1 {
   font-family: var(--book);
@@ -538,23 +535,22 @@ p {
 .prose table {
   margin: 1.4em 0;
 }
-/* Headings are set like the rail that lists them. The margin above an h2 is also the height of the band
-   that decides which part is being read (rail.css): change the two together. */
+/* Headings in the text are bold Inter, like the text around them: a serif heading between sans paragraphs
+   reads as a change of voice, not as a step in the outline. The margin above an h2 is also the height of
+   the band that decides which part is being read (rail.css): change the two together. */
 .prose h2 {
-  font-family: var(--book);
-  font-size: 1.9375rem;
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  margin: 2.7rem 0 0.8rem;
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.4px;
+  margin: 2.7rem 0 0.9rem;
 }
 .prose h3 {
-  font-family: var(--book);
-  font-size: 1.4375rem;
-  font-style: italic;
-  font-weight: 500;
-  line-height: 1.3;
-  margin: 1.9rem 0 0.6rem;
+  font-size: 1.1875rem;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -0.2px;
+  margin: 1.8rem 0 0.7rem;
 }
 .prose a {
   color: var(--accent);
@@ -705,12 +701,12 @@ p {
 .prose .footnotes::before {
   content: "References";
   display: block;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   color: #8b8e97;
-  font-family: var(--book);
-  font-size: 1.0625rem;
-  font-style: italic;
-  line-height: 1.4;
+  font-size: 0.6875rem;
+  font-weight: 550;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .prose .footnotes ol {
   margin: 0;

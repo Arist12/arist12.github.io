@@ -98,13 +98,14 @@ they cover and read as a progression; use `###` for the points inside a part (th
 listed). Keep `##` headings to 28 characters or fewer; longer ones wrap in the rail.
 
 `rail:` in the metadata picks the look: `candle` (the default; a candle burns down as the page
-is read), `manuscript` (red Roman numerals, a pointing hand, a quill) or `heraldry` (shields, a
+is read, beside a count of what is left), `manuscript` (red Roman numerals, a pointing hand, a quill) or `heraldry` (shields, a
 sword). Leave it out unless the author asks for another look. Each look has one colour, which
 the article's links take up as well.
 
 The rail is scroll-driven CSS (`src/styles/rail.css`). Keep it that way: no `<script>` in the
-layout either. Titles and headings are set in EB Garamond and running text in Inter by the
-layout; don't set fonts or colours in a post, and don't restyle figures to match a look.
+layout either. The layout sets the article's title and the rail in EB Garamond, and everything
+in the text column in Inter (`##` and `###` headings are bold Inter); don't set fonts or colours
+in a post, and don't restyle figures to match a look.
 
 An SVG shown through `<img>` cannot use the page's web fonts: its text is set in whatever
 sans-serif the reader has, and a wider face pushes labels out of their boxes. For a figure with

@@ -74,7 +74,7 @@ Write the article below the metadata using Markdown. Its URL will be
 
   | `rail:` | The part being read | Progress | Colour |
   | --- | --- | --- | --- |
-  | `candle` (default) | a star | a candle on its candlestick burns down, and goes out at the end | candlelight gold |
+  | `candle` (default) | a star | a candle on a brass candlestick burns down and goes out at the end; its figure counts down, from "100% left" to "0% left" | candlelight gold |
   | `manuscript` | a pointing hand in place of the part's red Roman numeral | a quill draws a line | rubric red |
   | `heraldry` | a filled shield | the blade of a sword fills | azure |
 
@@ -86,11 +86,14 @@ Write the article below the metadata using Markdown. Its URL will be
   needs a window at least 1260px wide. On smaller screens it is left out: the
   reading time is shown under the title instead, and a thin line along the top of
   the window shows the reading position. The styles are in `src/styles/rail.css`.
-- **Type.** An article's title and headings, its rail, and the titles in the
-  Writing list are set in EB Garamond (`--book` in `src/styles/global.css`).
-  Running text, captions and everything inside a figure stay in Inter; code is in
-  Geist Mono. A new look for the rail should keep to this: one typeface for
-  titles, one colour, and nothing that changes a figure.
+- **Type.** An article's title (on its page and in the Writing list) and its rail
+  are set in EB Garamond (`--book` in `src/styles/global.css`). Everything in the
+  text column stays in Inter: running text, the `##` and `###` headings in bold,
+  captions, and everything inside a figure. Code is in Geist Mono. Headings were
+  tried in Garamond and went back to Inter: a serif heading between sans
+  paragraphs read as a change of voice, and the outline became harder to follow.
+  A new look for the rail should keep to this: serif in the rail and the title
+  only, one colour, and nothing that changes a figure.
 - Footnotes are set as a small numbered list under the label "References".
 - The included template is a draft and is never published by default.
 
