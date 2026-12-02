@@ -21,7 +21,8 @@ Name, work, emails, social links and education: `src/data/profile.ts`.
 Homepage wording and layout: `src/components/HomePage.astro`.
 Styles: `src/styles/global.css`.
 
-The homepage name uses Cormorant Garamond, medium italic. Fonts are served locally.
+The homepage name uses Cormorant Garamond, medium italic. Dates, reading times, the
+article rail and code are set in Geist Mono. Fonts are served locally.
 
 ## Add a blog post
 
@@ -53,13 +54,26 @@ Write the article below the metadata using Markdown. Its URL will be
 - `/writing/` lists all articles, each as a card with its `cover`. The About page
   does not list them; Writing is reached from the navigation.
 - Articles share `src/layouts/ArticleLayout.astro`: title, description, author,
-  date, an estimated reading time (`readingMinutes()` in `src/lib/posts.ts`: prose at
-  230 words a minute plus 12 seconds per figure; code blocks are not counted), the optional `hero` figure, and a comfortable reading column. Once an
-  article has three or more `##` headings, they are listed in a column beside the
-  text that stays in view while reading, with a dot on the part being read
-  (`###` headings structure the text but are not listed). The dot is driven by CSS scroll timelines, not by a script; browsers
-  without them show the list without the dot. The column needs a window at least
-  1200px wide; on smaller screens it is left out.
+  date, the optional `hero` figure, and a comfortable reading column. It is the
+  template for every post: a new Markdown file gets all of it, including the rail
+  below, with nothing to set up.
+- **The rail.** Once an article has three or more `##` headings, a column beside
+  the text (`src/components/ArticleRail.astro`) stays in view while reading. From
+  top to bottom it holds:
+  - the article's title, which appears once the header has scrolled away and links
+    back to the top;
+  - the `##` headings, with the part being read marked (`###` headings structure
+    the text but are not listed);
+  - a bar and a percentage for how far the page has been scrolled;
+  - the estimated reading time (`readingMinutes()` in `src/lib/posts.ts`: prose at
+    230 words a minute plus 12 seconds per figure; code blocks are not counted).
+
+  All of it is driven by CSS scroll timelines, not by a script; browsers without
+  them show the contents and the reading time, and leave out the rest. The rail
+  needs a window at least 1260px wide. On smaller screens it is left out: the
+  reading time is shown under the title instead, and a thin line along the top of
+  the window shows the reading position. The styles are under "The rail" in
+  `src/styles/global.css`.
 - Footnotes are set as a small numbered list under the label "References".
 - The included template is a draft and is never published by default.
 
@@ -115,7 +129,7 @@ from the `figure` directive above, or inline as `![Description](/images/x.svg)`.
 ## Preview article typography
 
 While the development server is running, open `/preview/article/` to see the draft
-sample in the actual article layout. This route is excluded from production builds
+sample in the actual article layout, rail included. This route is excluded from production builds
 and has `noindex` metadata. It is not linked from the public Writing list.
 
 ## Publish to GitHub Pages

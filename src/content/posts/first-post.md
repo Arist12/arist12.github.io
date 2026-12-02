@@ -16,6 +16,11 @@ between paragraphs help the reader follow an idea, one step at a time.
 You can use **bold for emphasis**, *italics for an aside*, and
 [links to other pages](/writing/) without interrupting that rhythm.
 
+On a wide screen, the column to the left follows the reader. It lists the `##`
+headings of the article and marks the one being read, shows how far the page has
+been scrolled, and gives the reading time. It appears by itself once an article
+has three `##` headings.
+
 > A useful note deserves room to breathe.
 
 ## Maths

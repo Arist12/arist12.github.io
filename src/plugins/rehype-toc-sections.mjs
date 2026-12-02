@@ -1,7 +1,7 @@
 // Wraps each `##` heading and what follows it, up to the next `##`, in a <section>, and does the same for `###`
 // inside it. Every section names a CSS view timeline (--toc-1, --toc-2, … in document order), which lets the
-// contents column mark the section being read with scroll-driven CSS alone: no script runs in the browser.
-// The order matches the list that TableOfContents.astro builds from the same headings.
+// article rail mark the section being read with scroll-driven CSS alone: no script runs in the browser.
+// The order matches the list that ArticleLayout.astro builds from the same headings.
 
 const isHeading = (node, depth) => node.type === 'element' && node.tagName === `h${depth}`;
 const isFootnotes = node =>

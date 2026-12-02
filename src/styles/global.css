@@ -13,6 +13,14 @@
   --accent: #3157cf;
   --line: #e6e6e9;
   --serif: "Instrument Serif", Georgia, serif;
+  /* Dates, reading times, the article rail and code. */
+  --mono: "Geist Mono Variable", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+/* A link to a part of the page glides to it. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 * {
   box-sizing: border-box;
@@ -202,9 +210,9 @@ p {
   line-height: 1.65;
 }
 .years {
-  font-size: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.71875rem;
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   padding-top: 4px;
 }
@@ -397,13 +405,15 @@ p {
   line-height: 1.7;
   margin-top: 8px;
 }
-.post-summary time {
-  display: block;
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 12px;
   color: #8b8e97;
-  font-size: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.71875rem;
   line-height: 1.7;
-  font-variant-numeric: tabular-nums;
 }
 .writing-page,
 .article-page {
@@ -452,7 +462,8 @@ p {
   gap: 10px;
   margin-top: 23px;
   color: var(--muted);
-  font-size: 0.8125rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
   line-height: 1.7;
 }
 .article-header h1 {
@@ -533,7 +544,13 @@ p {
 .prose a {
   color: var(--accent);
   text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 38%, transparent);
   text-underline-offset: 3px;
+  transition: text-decoration-color 0.16s;
+}
+.prose a:hover {
+  text-decoration-color: currentColor;
 }
 .prose img {
   max-width: 100%;
@@ -552,6 +569,7 @@ p {
   font-size: inherit;
 }
 .prose code {
+  font-family: var(--mono);
   font-size: 0.875em;
 }
 .prose :not(pre) > code {
@@ -631,114 +649,246 @@ p {
 .prose :is(h2, h3, h4) {
   scroll-margin-top: 32px;
 }
-/* Contents sit in a column to the left of the text and stay in view while reading.
-   Below 1200px there is no room for the column, and the list is left out. */
-.toc {
+/* The rail: a column to the left of the text that stays in view while reading (ArticleRail.astro). It holds
+   the article's title, its contents with the part being read marked, a bar for how far the page has been
+   scrolled, and the reading time. Everything that moves is scroll-driven CSS; no script runs. Browsers
+   without scroll timelines show the contents and the reading time, and leave out the rest.
+   Below 1260px there is no room for the column: the rail is left out, the reading time stays under the
+   title, and a hairline along the top of the window shows the reading position instead. */
+@property --rail-read {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --rail-cells {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+.rail {
   display: none;
 }
-@media (min-width: 1200px) {
+.meta-reading {
+  display: inline-flex;
+  gap: 10px;
+}
+@media (min-width: 1260px) {
   .article-body {
     display: grid;
-    grid-template-columns: 208px minmax(0, 1fr);
-    column-gap: 48px;
-    margin-left: -256px;
+    grid-template-columns: 224px minmax(0, 1fr);
+    column-gap: 40px;
+    margin-left: -264px;
+    /* Read by the rail's title, to appear once the text has reached the top of the window. */
+    view-timeline: --article-body block;
   }
   .article-body > .prose {
     grid-column: 2;
   }
-  .article-body > .toc {
-    display: block;
+  .article-body > .rail {
+    display: flex;
+    flex-direction: column;
     grid-column: 1;
     grid-row: 1;
     position: sticky;
-    top: 36px;
+    /* The space above is where the title appears. */
+    top: 136px;
     align-self: start;
-    max-height: calc(100vh - 72px);
-    margin-top: 42px;
-    padding-left: 16px;
-    overflow-y: auto;
-    font-size: 0.8125rem;
+    max-height: calc(100vh - 164px);
+    margin-top: 43px;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
   }
-  /* A wide figure passes over the contents column instead of colliding with it. */
+  /* The rail carries the reading time, so the header does not repeat it. */
+  .has-rail .meta-reading {
+    display: none;
+  }
+  /* A wide figure passes over the rail instead of colliding with it. */
   .prose .figure-wide {
     z-index: 1;
     background: #fcfcfc;
   }
 }
-.toc-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.toc ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.toc li {
-  margin: 11px 0;
-  line-height: 1.45;
-}
-.toc a {
-  position: relative;
-  display: inline-block;
+.rail-label {
   color: #8b8e97;
-  text-decoration: none;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.rail-tree {
+  min-height: 0;
+  margin: 10px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.rail-tree a {
+  --rail-branch: #c3c5cc;
+  position: relative;
+  display: block;
+  padding: 3px 0 3px 20px;
+  color: #8b8e97;
   transition: color 0.16s;
 }
-.toc a:hover {
+.rail-tree a::before {
+  content: "└";
+  position: absolute;
+  left: 0;
+  color: var(--rail-branch);
+}
+.rail-tree a:hover {
+  --rail-branch: #8b8e97;
   color: #25262a;
 }
-/* The dot that marks the section being read. It stays hidden where the rules below are not supported. */
-.toc a::before {
-  content: "";
+/* The article's title, above the contents. It is hidden while the header is on screen. */
+.rail-title {
   position: absolute;
-  top: 0.72em;
-  left: -14px;
-  width: 5px;
-  height: 5px;
-  margin-top: -2.5px;
-  border-radius: 50%;
-  background: #25262a;
+  right: 0;
+  bottom: calc(100% + 20px);
+  left: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  font-family: "Inter Variable", Inter, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -0.2px;
+  text-wrap: balance;
   opacity: 0;
-  transform: scale(0.3);
+  visibility: hidden;
+  transition: color 0.16s;
 }
-/* Scroll-driven, without a script: every section of the article is a view timeline (rehype-toc-sections.mjs),
-   watched through a thin band below the top of the window. While a section crosses the band, its entry
-   darkens and its dot fades in; the fade follows the scroll position. */
+.rail-title:hover {
+  color: var(--accent);
+}
+.rail-progress {
+  display: none;
+  margin-top: 24px;
+  white-space: nowrap;
+}
+.rail-bar {
+  position: relative;
+}
+.rail-bar::before {
+  content: attr(data-track);
+  color: #c9cbd2;
+}
+/* The same row of cells in a darker shade, laid over the track and uncovered one cell at a time. */
+.rail-bar::after {
+  content: attr(data-fill);
+  position: absolute;
+  inset: 0;
+  color: #25262a;
+  clip-path: inset(0 calc(100% - var(--rail-cells) * 100% / 24) 0 0);
+}
+.rail-pct::after {
+  counter-reset: rail-read var(--rail-read);
+  content: counter(rail-read, decimal-leading-zero) "%";
+  margin-left: 9px;
+  color: #555862;
+  font-variant-numeric: tabular-nums;
+}
+.rail-time {
+  margin-top: 10px;
+}
+.read-line {
+  display: none;
+}
+/* How far the page has been scrolled: the bar and its percentage in the rail, or the hairline.
+   Every `animation-timeline` here takes its value through a custom property, on purpose. Given a literal
+   value, the CSS minifier of the build folds it into the `animation` shorthand, which browsers then reject:
+   the rule works in `npm run dev` and is dropped from the published page. */
+@supports (animation-timeline: scroll()) {
+  .rail-progress,
+  .read-line {
+    --page-scroll: scroll(root block);
+  }
+  .rail-progress {
+    display: block;
+    animation: rail-read linear both;
+    animation-timeline: var(--page-scroll);
+  }
+  .read-line {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 5;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: read-line linear both;
+    animation-timeline: var(--page-scroll);
+  }
+  @media (min-width: 1260px) {
+    .has-rail .read-line {
+      display: none;
+    }
+  }
+}
+/* Every section of the article is a view timeline (rehype-toc-sections.mjs), watched through a band below
+   the top of the window; the entry of the section in the band is the one being read. The band is as tall
+   as the gap between two `##` sections (the margin above an h2), so that one entry is marked at any time. */
 @supports (animation-timeline: view()) and (timeline-scope: --toc) {
   .toc-section {
     view-timeline-axis: block;
-    view-timeline-inset: 18% 81%;
+    view-timeline-inset: 18% calc(82% - 2.7rem);
   }
-  .toc a {
-    animation: toc-reading linear;
-    animation-timeline: var(--toc-timeline);
+  .rail-tree a {
+    animation: rail-reading linear;
+    animation-timeline: var(--rail-timeline);
   }
-  .toc a::before {
-    animation: toc-marker linear;
-    animation-timeline: var(--toc-timeline);
+  /* From the text reaching the top of the window, over the next 64px of scrolling. */
+  .rail-title {
+    --rail-title-timeline: --article-body;
+    animation: rail-title-in linear both;
+    animation-timeline: var(--rail-title-timeline);
+    animation-range: cover calc(100vh - 24px) cover calc(100vh + 40px);
   }
 }
-@keyframes toc-reading {
+@keyframes rail-read {
+  from {
+    --rail-read: 0;
+    --rail-cells: 0;
+  }
+  to {
+    --rail-read: 100;
+    --rail-cells: 24;
+  }
+}
+@keyframes read-line {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes rail-reading {
   from,
   to {
+    --rail-branch: #74767e;
     color: #25262a;
   }
 }
-@keyframes toc-marker {
-  from,
-  to {
+@keyframes rail-title-in {
+  from {
     opacity: 0;
-    transform: scale(0.3);
+    visibility: hidden;
+    transform: translateY(6px);
   }
-  4%,
-  96% {
+  to {
     opacity: 1;
-    transform: scale(1);
+    visibility: visible;
+    transform: none;
   }
 }
 .prose .callout-title {

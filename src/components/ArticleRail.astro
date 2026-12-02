@@ -1,0 +1,27 @@
+---
+// The column beside an article: its title, its `##` parts, how far the page has been scrolled, and the
+// reading time. Everything that moves is scroll-driven CSS (see "The rail" in global.css); no script runs.
+interface Props {
+  title: string;
+  /** The `##` parts to list. `n` is the number of the section's view timeline (rehype-toc-sections.mjs). */
+  parts: { slug: string; text: string; n: number }[];
+  /** Estimated reading time in minutes. */
+  readingTime?: number;
+}
+const { title, parts, readingTime } = Astro.props;
+// Width of the progress bar in characters. global.css steps the fill by the same number (--rail-cells).
+const CELLS = 24;
+---
+<aside class="rail" aria-label="About this article">
+  <a class="rail-title" href="#top" title="Back to top">{title}</a>
+  <nav class="rail-nav" aria-labelledby="rail-contents">
+    <p id="rail-contents" class="rail-label">Contents</p>
+    <ol class="rail-tree">{parts.map(part => (
+      <li><a href={`#${part.slug}`} style={`--rail-timeline: --toc-${part.n}`}>{part.text}</a></li>
+    ))}</ol>
+  </nav>
+  <p class="rail-progress" aria-hidden="true">
+    <span class="rail-bar" data-track={'░'.repeat(CELLS)} data-fill={'▓'.repeat(CELLS)}></span><span class="rail-pct"></span>
+  </p>
+  {readingTime && <p class="rail-label rail-time">{readingTime} min read</p>}
+</aside>
