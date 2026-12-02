@@ -1,11 +1,14 @@
 ---
 import 'katex/dist/katex.min.css';
+import '@fontsource-variable/geist-mono/wght.css';
+import '../styles/rail.css';
 import type { MarkdownHeading } from 'astro';
 import Layout from './Layout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import ArticleRail from '../components/ArticleRail.astro';
 import { profile } from '../data/profile';
 import { formatDate } from '../lib/posts';
+import { defaultRailTheme, type RailTheme } from '../lib/rail';
 interface Props {
   title: string;
   description: string;
@@ -15,8 +18,10 @@ interface Props {
   headings?: MarkdownHeading[];
   preview?: boolean;
   hero?: { src: string; narrow?: string; alt: string; caption?: string };
+  /** The look of the rail; see src/lib/rail.ts. */
+  rail?: RailTheme;
 }
-const { title, description, date, readingTime, headings = [], preview = false, hero } = Astro.props;
+const { title, description, date, readingTime, headings = [], preview = false, hero, rail = defaultRailTheme } = Astro.props;
 // `footnote-label` is the visually hidden heading GitHub-flavoured footnotes emit.
 const sections = headings.filter(
   heading => (heading.depth === 2 || heading.depth === 3) && heading.slug !== 'footnote-label',
@@ -32,7 +37,7 @@ const hasRail = parts.length > 2;
 ---
 <Layout title={`${title} — ${profile.name}`} description={description} noindex={preview} article>
   <SiteHeader active="writing" />
-  <main id="main" class:list={['article-page', { 'has-rail': hasRail }]}>
+  <main id="main" class:list={['article-page', { 'has-rail': hasRail }]} data-rail={rail}>
     <div class="read-line" aria-hidden="true"></div>
     <article>
       <header class="article-header">
@@ -54,10 +59,11 @@ const hasRail = parts.length > 2;
         </figure>
       )}
       <div class="article-body" style={timelines ? `timeline-scope: ${timelines}` : undefined}>
-        {hasRail && <ArticleRail title={title} parts={parts} readingTime={readingTime} />}
+        {hasRail && <ArticleRail title={title} parts={parts} readingTime={readingTime} theme={rail} />}
         <div class="prose"><slot /></div>
       </div>
       <nav class="article-bottom" aria-label="Article navigation"><a class="back-link" href="/writing/">← All writing</a></nav>
     </article>
+    <slot name="after" />
   </main>
 </Layout>

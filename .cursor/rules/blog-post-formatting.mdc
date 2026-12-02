@@ -15,6 +15,7 @@ title: "The title"
 description: "One sentence, used for search results and the archive list."
 date: 2026-09-21
 draft: true   # flip to false to publish
+rail: candle  # optional: the look of the rail — candle (default), manuscript or heraldry
 cover: /images/<slug>/cover.svg   # optional: 16:10 thumbnail in the Writing list
 hero:                             # optional: figure under the title, above the text
   src: /images/<slug>/hero.svg
@@ -89,14 +90,21 @@ Set a `viewBox`, no fixed `width`/`height`, `role="img"` and an `aria-label`; us
 
 Every post gets the same layout (`src/layouts/ArticleLayout.astro`); there is nothing to set up
 per post. At 3+ `##` headings a rail appears in a column beside the text, on screens of 1260px
-and more (`src/components/ArticleRail.astro`): the article's title, a table of contents, a bar
-showing how far the page has been scrolled, and the reading time. Don't write a table of
-contents, a progress indicator or a reading time by hand. The contents list the `##` parts only
-and mark the one being read, so give the article a few `##` parts whose names say what they
-cover and read as a progression; use `###` for the points inside a part (they are not listed).
-Keep `##` headings to 28 characters or fewer; longer ones wrap in the rail.
+and more (`src/components/ArticleRail.astro`): the article's title, a table of contents, a
+drawing showing how far the page has been scrolled, and the reading time. Don't write a table
+of contents, a progress indicator or a reading time by hand. The contents list the `##` parts
+only and mark the one being read, so give the article a few `##` parts whose names say what
+they cover and read as a progression; use `###` for the points inside a part (they are not
+listed). Keep `##` headings to 28 characters or fewer; longer ones wrap in the rail.
 
-The rail is scroll-driven CSS. Keep it that way: no `<script>` in the layout either.
+`rail:` in the metadata picks the look: `candle` (the default; a candle burns down as the page
+is read), `manuscript` (red Roman numerals, a pointing hand, a quill) or `heraldry` (shields, a
+sword). Leave it out unless the author asks for another look. Each look has one colour, which
+the article's links take up as well.
+
+The rail is scroll-driven CSS (`src/styles/rail.css`). Keep it that way: no `<script>` in the
+layout either. Titles and headings are set in EB Garamond and running text in Inter by the
+layout; don't set fonts or colours in a post, and don't restyle figures to match a look.
 
 An SVG shown through `<img>` cannot use the page's web fonts: its text is set in whatever
 sans-serif the reader has, and a wider face pushes labels out of their boxes. For a figure with

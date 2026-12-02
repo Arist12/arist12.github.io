@@ -1,0 +1,574 @@
+/* The rail: a column to the left of an article that stays in view while reading (ArticleRail.astro). It
+   holds the article's title, its contents with the part being read marked, a device showing how far the
+   page has been scrolled, and the reading time. Everything that moves is scroll-driven CSS; no script runs.
+   Browsers without scroll timelines show the contents and the reading time, and leave out the rest.
+
+   Below 1260px there is no room for the column: the rail is left out, the reading time stays under the
+   title, and a hairline along the top of the window shows the reading position instead.
+
+   The rail has three looks, chosen per post with `rail:` (src/lib/rail.ts). The first half of this file is
+   what they share; each look has its own section below. They are set in EB Garamond, with one colour each. */
+
+/* How far the page has been scrolled: a whole number of per cent for the figure, 0 to 1 for the device. */
+@property --rail-read {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --rail-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.article-page {
+  --rail-ink: #25262a;
+  --rail-quiet: #686a72;
+  --rail-faint: #c9cbd2;
+  --rail-serif: var(--book);
+  /* Each look has one colour. --rail-accent is for marks and lines; --rail-accent-ink is the same colour
+     dark enough to set text in. The article takes it up as well: links, footnote marks and focus rings in
+     the text use it in place of the site's blue. */
+  --accent: var(--rail-accent-ink);
+}
+.article-page[data-rail="candle"] {
+  /* Candlelight, and the bronze of the candlestick for text. */
+  --rail-accent: #b98524;
+  --rail-accent-ink: #875a0c;
+}
+.article-page[data-rail="manuscript"] {
+  /* Rubric red, the ink of headings and initials in a manuscript. */
+  --rail-accent: #a12d3c;
+  --rail-accent-ink: #a12d3c;
+}
+.article-page[data-rail="heraldry"] {
+  /* Azure, the blue of a coat of arms. */
+  --rail-accent: #3157cf;
+  --rail-accent-ink: #3157cf;
+}
+.rail {
+  display: none;
+}
+.meta-reading {
+  display: inline-flex;
+  gap: 10px;
+}
+@media (min-width: 1260px) {
+  .article-body {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    column-gap: 40px;
+    margin-left: -264px;
+    /* Read by the rail's title, to appear once the text has reached the top of the window. */
+    view-timeline: --article-body block;
+  }
+  .article-body > .prose {
+    grid-column: 2;
+  }
+  .article-body > .rail {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    /* The space above is where the title appears. */
+    top: 136px;
+    align-self: start;
+    max-height: calc(100vh - 164px);
+    margin-top: 40px;
+    color: var(--rail-quiet);
+    font-family: var(--rail-serif);
+    font-size: 1rem;
+    font-variant-numeric: oldstyle-nums;
+    line-height: 1.35;
+  }
+  /* The rail carries the reading time, so the header does not repeat it. */
+  .has-rail .meta-reading {
+    display: none;
+  }
+  /* A wide figure passes over the rail instead of colliding with it. */
+  .prose .figure-wide {
+    z-index: 1;
+    background: #fcfcfc;
+  }
+}
+/* The article's title, above the contents. It is hidden while the header is on screen. */
+.rail-title {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 18px);
+  left: 0;
+  max-height: 4lh;
+  overflow: hidden;
+  color: var(--rail-ink);
+  font-size: 1.125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-wrap: balance;
+  opacity: 0;
+  visibility: hidden;
+  transition: color 0.16s;
+}
+.rail-title:hover {
+  color: var(--rail-accent-ink);
+}
+.rail-label {
+  color: #8b8e97;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.rail-tree {
+  min-height: 0;
+  margin: 9px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+/* --rail-on is 1 for the part being read and 0 for the others; the marks of each look are built on it. */
+.rail-tree a {
+  --rail-on: 0;
+  position: relative;
+  display: block;
+  padding: 3.5px 0 3.5px var(--rail-indent);
+  transition: color 0.16s;
+}
+.rail-tree a:hover {
+  color: var(--rail-ink);
+}
+/* A mark sits in the indent, centred on the first line of its entry. */
+.rail-mark {
+  position: absolute;
+  top: calc(3.5px + (1.35em - var(--rail-mark-height)) / 2);
+  left: 0;
+  width: var(--rail-mark-width);
+  height: var(--rail-mark-height);
+}
+.rail-foot {
+  margin-top: 22px;
+}
+.rail-figures {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.rail-time {
+  font-style: italic;
+}
+.rail-device,
+.rail-pct,
+.read-line {
+  display: none;
+}
+/* Every `animation-timeline` in this file takes its value through a custom property, on purpose. Given a
+   literal value, the CSS minifier of the build folds it into the `animation` shorthand, which browsers then
+   reject: the rule works in `npm run dev` and is dropped from the published page. */
+@supports (animation-timeline: scroll()) {
+  .rail-foot,
+  .read-line {
+    --page-scroll: scroll(root block);
+  }
+  .rail-foot {
+    animation: rail-read linear both;
+    animation-timeline: var(--page-scroll);
+  }
+  .rail-device {
+    display: block;
+  }
+  .rail-pct {
+    display: inline;
+    color: var(--rail-ink);
+  }
+  .rail-pct::after {
+    counter-reset: rail-read var(--rail-read);
+    content: counter(rail-read) "%";
+  }
+  .read-line {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 5;
+    height: 2px;
+    background: var(--rail-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: read-line linear both;
+    animation-timeline: var(--page-scroll);
+  }
+  @media (min-width: 1260px) {
+    .has-rail .read-line {
+      display: none;
+    }
+  }
+}
+/* Every section of the article is a view timeline (rehype-toc-sections.mjs), watched through a band below
+   the top of the window; the entry of the section in the band is the one being read. The band is as tall
+   as the gap between two `##` sections (the margin above an h2), so that one entry is marked at any time. */
+@supports (animation-timeline: view()) and (timeline-scope: --toc) {
+  .toc-section {
+    view-timeline-axis: block;
+    view-timeline-inset: 18% calc(82% - 2.7rem);
+  }
+  .rail-tree a {
+    animation: rail-reading linear;
+    animation-timeline: var(--rail-timeline);
+  }
+  /* From the text reaching the top of the window, over the next 64px of scrolling. */
+  .rail-title {
+    --rail-title-timeline: --article-body;
+    animation: rail-title-in linear both;
+    animation-timeline: var(--rail-title-timeline);
+    animation-range: cover calc(100vh - 24px) cover calc(100vh + 40px);
+  }
+}
+@keyframes rail-read {
+  from {
+    --rail-read: 0;
+    --rail-progress: 0;
+  }
+  to {
+    --rail-read: 100;
+    --rail-progress: 1;
+  }
+}
+@keyframes read-line {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes rail-reading {
+  from,
+  to {
+    --rail-on: 1;
+    color: var(--rail-ink);
+  }
+}
+@keyframes rail-title-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+}
+
+/* Manuscript. The parts are numbered in red, as chapters are in a rubricated page. A manicule, the pointing
+   hand readers drew in a margin, takes the place of the number of the part being read. Below, a quill draws
+   a line as long as the page has been read. */
+[data-rail="manuscript"] .rail-title::first-letter {
+  color: var(--rail-accent);
+}
+[data-rail="manuscript"] .rail-label::before {
+  content: "¶";
+  margin-right: 7px;
+  color: var(--rail-accent);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+}
+[data-rail="manuscript"] .rail-tree a {
+  --rail-indent: 31px;
+}
+[data-rail="manuscript"] .rail-num {
+  position: absolute;
+  top: 3.5px;
+  left: 0;
+  width: 22px;
+  color: var(--rail-accent);
+  font-size: 0.9375rem;
+  font-style: italic;
+  line-height: 1.44;
+  text-align: right;
+  opacity: calc(1 - var(--rail-on));
+}
+[data-rail="manuscript"] .rail-mark {
+  --rail-mark-width: 23px;
+  --rail-mark-height: 11.5px;
+  fill: none;
+  stroke: var(--rail-accent);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: var(--rail-on);
+}
+.rail-quill {
+  position: relative;
+  height: 21px;
+  margin-right: 20px;
+  border-bottom: 1px dotted var(--rail-faint);
+}
+.rail-quill-ink {
+  position: absolute;
+  bottom: -1.5px;
+  left: 0;
+  width: calc(var(--rail-progress) * 100%);
+  height: 1.5px;
+  border-radius: 1px;
+  background: var(--rail-ink);
+}
+/* The nib is the lower left corner of the drawing, so it rests on the end of the line. */
+.rail-quill-pen {
+  position: absolute;
+  bottom: -1.5px;
+  left: calc(var(--rail-progress) * 100% - 1px);
+  width: 19px;
+  height: 19px;
+  fill: #fcfcfc;
+  stroke: var(--rail-ink);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-rail="manuscript"] .rail-figures {
+  margin-top: 9px;
+}
+.rail-hourglass {
+  display: inline-block;
+  width: 9px;
+  height: 10.5px;
+  margin-right: 5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -1px;
+}
+
+/* Candle. A star lights the part being read. Below, a candle clock: the candle is whole at the top of the
+   page, burns down as the page is read, and goes out at the end. */
+[data-rail="candle"] .rail-title {
+  font-style: italic;
+  font-weight: 400;
+}
+[data-rail="candle"] .rail-label {
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-rail="candle"] .rail-tree a {
+  --rail-indent: 19px;
+}
+[data-rail="candle"] .rail-tree a::before {
+  content: "";
+  position: absolute;
+  top: calc(3.5px + 0.675em - 1.5px);
+  left: 3px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--rail-faint);
+  opacity: calc(1 - var(--rail-on));
+}
+[data-rail="candle"] .rail-mark {
+  --rail-mark-width: 9px;
+  --rail-mark-height: 9px;
+  fill: var(--rail-accent);
+  opacity: var(--rail-on);
+}
+[data-rail="candle"] .rail-foot {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+}
+[data-rail="candle"] .rail-figures {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding-bottom: 2px;
+}
+[data-rail="candle"] .rail-pct {
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+/* The candle clock, from the foot up: a candlestick, the candle standing in its pan, and the flame. */
+.rail-candle {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 100px;
+}
+.rail-candle-stick {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 34px;
+  height: 24px;
+  fill: #ece4cf;
+  stroke: #7d7562;
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The candle is whole at the top of the page and a stub at the end. Its rings are the hour marks of a candle
+   clock: they are measured from the foot, so they stay in place while the candle shortens from the top. */
+.rail-candle-wax {
+  position: absolute;
+  bottom: 21px;
+  left: 12px;
+  width: 10px;
+  height: calc(8px + (1 - var(--rail-progress)) * 48px);
+  border: 1px solid #c6bb9f;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0 / 2.5px 2.5px 0 0;
+  background:
+    repeating-linear-gradient(to top, transparent 0 9px, rgb(150 132 96 / 0.5) 9px 10px),
+    linear-gradient(90deg, #f1e9d6, #fdfaf2 42%, #f6f0e0 70%, #ebe2cc);
+}
+/* The wick. */
+.rail-candle-wax::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 0.5px);
+  width: 1px;
+  height: 4px;
+  background: #4f463a;
+}
+/* A drop of wax running down the side. */
+.rail-candle-wax::after {
+  content: "";
+  position: absolute;
+  top: 1.5px;
+  right: -2.5px;
+  width: 2.5px;
+  height: 5px;
+  border: 1px solid #c6bb9f;
+  border-left: 0;
+  border-radius: 0 2px 2px 0 / 0 2px 3px 0;
+  background: #efe7d2;
+}
+.rail-candle-glow {
+  position: absolute;
+  bottom: calc(100% - 7px);
+  left: calc(50% - 19px);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(238 186 84 / 0.32), rgb(238 186 84 / 0.1) 58%, transparent);
+}
+.rail-candle-flame,
+.rail-candle-smoke {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 18px;
+}
+.rail-flame-outer {
+  fill: #d09a2f;
+}
+.rail-flame-core {
+  fill: #fcecc0;
+}
+.rail-candle-smoke {
+  fill: none;
+  stroke: #b4b6bf;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0;
+}
+/* At the very end of the page the flame goes out and leaves a thread of smoke. */
+@supports (animation-timeline: scroll()) {
+  .rail-candle-flame,
+  .rail-candle-glow {
+    animation: rail-flame linear both;
+    animation-timeline: var(--page-scroll);
+  }
+  .rail-candle-smoke {
+    animation: rail-smoke linear both;
+    animation-timeline: var(--page-scroll);
+  }
+}
+@keyframes rail-flame {
+  from,
+  99.4% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rail-smoke {
+  from,
+  99.4% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Heraldry. Every part has a shield, and the shield of the part being read is filled. Below, a sword whose
+   blade fills from the hilt to the point as the page is read. */
+[data-rail="heraldry"] .rail-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+[data-rail="heraldry"] .rail-tree a {
+  --rail-indent: 21px;
+}
+[data-rail="heraldry"] .rail-mark {
+  --rail-mark-width: 10px;
+  --rail-mark-height: 12px;
+  fill: none;
+  stroke: #b4b6bf;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.rail-shield-field {
+  fill: var(--rail-accent);
+  stroke: var(--rail-accent);
+  opacity: var(--rail-on);
+}
+.rail-sword {
+  position: relative;
+  width: 180px;
+  height: 14px;
+}
+.rail-sword svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rail-sword-hilt {
+  fill: var(--rail-ink);
+}
+.rail-sword-edge {
+  fill: none;
+  stroke: #b4b6bf;
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+/* The blade runs from 10.44% to 99.17% of the drawing's width; the rest of it is cut away. */
+.rail-sword svg.rail-sword-blade {
+  fill: var(--rail-accent);
+  clip-path: inset(0 calc(89.56% - var(--rail-progress) * 88.72%) 0 0);
+}
+[data-rail="heraldry"] .rail-figures {
+  margin-top: 10px;
+}
+[data-rail="heraldry"] .rail-time {
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}

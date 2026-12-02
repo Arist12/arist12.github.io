@@ -1,27 +1,101 @@
 ---
 // The column beside an article: its title, its `##` parts, how far the page has been scrolled, and the
-// reading time. Everything that moves is scroll-driven CSS (see "The rail" in global.css); no script runs.
+// reading time. Everything that moves is scroll-driven CSS (src/styles/rail.css); no script runs.
+// `theme` picks the look; the three are described in src/lib/rail.ts.
+import { roman, type RailTheme } from '../lib/rail';
 interface Props {
   title: string;
   /** The `##` parts to list. `n` is the number of the section's view timeline (rehype-toc-sections.mjs). */
   parts: { slug: string; text: string; n: number }[];
   /** Estimated reading time in minutes. */
   readingTime?: number;
+  theme: RailTheme;
 }
-const { title, parts, readingTime } = Astro.props;
-// Width of the progress bar in characters. global.css steps the fill by the same number (--rail-cells).
-const CELLS = 24;
+const { title, parts, readingTime, theme } = Astro.props;
 ---
 <aside class="rail" aria-label="About this article">
   <a class="rail-title" href="#top" title="Back to top">{title}</a>
   <nav class="rail-nav" aria-labelledby="rail-contents">
     <p id="rail-contents" class="rail-label">Contents</p>
-    <ol class="rail-tree">{parts.map(part => (
-      <li><a href={`#${part.slug}`} style={`--rail-timeline: --toc-${part.n}`}>{part.text}</a></li>
+    <ol class="rail-tree">{parts.map((part, index) => (
+      <li><a href={`#${part.slug}`} style={`--rail-timeline: --toc-${part.n}`}>
+        {theme === 'manuscript' && <>
+          <span class="rail-num" aria-hidden="true">{roman(index + 1)}</span>
+          {/* A manicule: the pointing hand readers drew in the margin beside a passage. */}
+          <svg class="rail-mark" viewBox="0 0 28 14" aria-hidden="true">
+            <path d="M1.2 3.4h3.6v8.4H1.2z" />
+            <path d="M4.8 4.4c2.4 0 3.8-1 6.4-1H25a1.5 1.5 0 0 1 0 3h-9.6a1.05 1.05 0 0 1 0 2.1h-.9a1 1 0 0 1 0 2h-.9a.9.9 0 0 1 0 1.8h-3.2c-2 0-3.5-.9-5.6-1.1" />
+            <path d="M12 6.4h3.4M11.8 8.5h2.7M11.4 10.5h2.2" />
+            <path d="M9.2 3.5c1-1.5 2.9-2.2 4.3-1.7.7.3.7 1 .2 1.5" />
+          </svg>
+        </>}
+        {theme === 'candle' && (
+          <svg class="rail-mark" viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M5 0c.4 3 2 4.6 5 5-3 .4-4.6 2-5 5-.4-3-2-4.6-5-5 3-.4 4.6-2 5-5z" />
+          </svg>
+        )}
+        {theme === 'heraldry' && (
+          <svg class="rail-mark" viewBox="0 0 10 12" aria-hidden="true">
+            <path d="M1 1h8v4.6c0 3-2 4.6-4 5.6-2-1-4-2.6-4-5.6z" />
+            <path class="rail-shield-field" d="M1 1h8v4.6c0 3-2 4.6-4 5.6-2-1-4-2.6-4-5.6z" />
+          </svg>
+        )}
+        <span>{part.text}</span>
+      </a></li>
     ))}</ol>
   </nav>
-  <p class="rail-progress" aria-hidden="true">
-    <span class="rail-bar" data-track={'░'.repeat(CELLS)} data-fill={'▓'.repeat(CELLS)}></span><span class="rail-pct"></span>
-  </p>
-  {readingTime && <p class="rail-label rail-time">{readingTime} min read</p>}
+  <div class="rail-foot">
+    {theme === 'manuscript' && (
+      <div class="rail-device rail-quill" aria-hidden="true">
+        <span class="rail-quill-ink"></span>
+        <svg class="rail-quill-pen" viewBox="0 0 20 20">
+          <path d="M5.2 14.8C3.4 9.6 8.6 3 18.6 1.4c-.6 4-2 6.6-4 8.6l-2.4.4 1 1.2c-2.2 2-5 3.6-8 3.2z" />
+          <path d="M1 19l4.2-4.2L13.4 6.6" />
+        </svg>
+      </div>
+    )}
+    {theme === 'candle' && (
+      <div class="rail-device rail-candle" aria-hidden="true">
+        <span class="rail-candle-wax">
+          <span class="rail-candle-glow"></span>
+          <svg class="rail-candle-smoke" viewBox="0 0 12 18">
+            <path d="M6 17.2c-2.4-2 2-3.8 0-6.2-1.6-2 1-3.4.2-5.6" />
+            <path d="M7.8 9.2c1.2-1.4-.6-2.4.2-3.8" />
+          </svg>
+          <svg class="rail-candle-flame" viewBox="0 0 12 18">
+            <path class="rail-flame-outer" d="M6 .8c.9 3.7 4.4 6.2 4.4 10.5a4.4 4.4 0 0 1-8.8 0C1.6 8 4.7 5.7 6 .8z" />
+            <path class="rail-flame-core" d="M6 8.2c.5 1.7 2 2.6 2 4.4a2 2 0 0 1-4 0c0-1.5 1.5-2.5 2-4.4z" />
+          </svg>
+        </span>
+        {/* A candlestick: the pan that catches the wax, a stem with a knop, and a spreading foot. */}
+        <svg class="rail-candle-stick" viewBox="0 0 34 24">
+          <path d="M15.6 7v9.6c-1.2 2.8-8.2 2.8-10.4 5.9h23.6c-2.2-3.1-9.2-3.1-10.4-5.9V7z" />
+          <ellipse cx="17" cy="11.9" rx="3.7" ry="2.3" />
+          <path d="M3.5 2.5h27c0 3.2-5.6 5-13.5 5s-13.5-1.8-13.5-5z" />
+        </svg>
+      </div>
+    )}
+    {theme === 'heraldry' && (
+      <div class="rail-device rail-sword" aria-hidden="true">
+        <svg viewBox="0 0 180 14">
+          <circle class="rail-sword-hilt" cx="3.2" cy="7" r="2.4" />
+          <rect class="rail-sword-hilt" x="5.4" y="5.9" width="11" height="2.2" />
+          <rect class="rail-sword-hilt" x="16.2" y="1" width="2.6" height="12" rx="1.3" />
+          <path class="rail-sword-edge" d="M18.8 4.4H168L178.5 7 168 9.6H18.8" />
+        </svg>
+        <svg class="rail-sword-blade" viewBox="0 0 180 14"><path d="M18.8 4.4H168L178.5 7 168 9.6H18.8z" /></svg>
+      </div>
+    )}
+    <p class="rail-figures">
+      <span class="rail-pct" aria-hidden="true"></span>
+      {readingTime && <span class="rail-time">
+        {theme === 'manuscript' && (
+          <svg class="rail-hourglass" viewBox="0 0 12 14" aria-hidden="true">
+            <path d="M2 1h8M2 13h8M3 1c0 3.6 3 4.4 3 6s-3 2.4-3 6M9 1c0 3.6-3 4.4-3 6s3 2.4 3 6" />
+          </svg>
+        )}
+        {readingTime} min read
+      </span>}
+    </p>
+  </div>
 </aside>
