@@ -3,7 +3,6 @@ title: "A space for ideas"
 description: "A sample page to preview the reading experience."
 date: 2026-09-14
 draft: true
-rail: candle   # the look of the column beside the text: candle (default), manuscript or heraldry
 ---
 
 This is a typography sample, not a published article. It shows how paragraphs,
@@ -20,8 +19,7 @@ You can use **bold for emphasis**, *italics for an aside*, and
 On a wide screen, the column to the left follows the reader. It lists the `##`
 headings of the article and marks the one being read with a star, and gives the
 reading time. Its candle burns down as the page is read. The column appears by
-itself once an article has three `##` headings; `rail:` in the metadata picks
-another look for it.
+itself once an article has three `##` headings; there is nothing to set up.
 
 > A useful note deserves room to breathe.
 

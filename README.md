@@ -34,7 +34,6 @@ title: "My article title"
 description: "A short description for search results."
 date: 2026-09-14
 draft: false
-rail: candle                                # optional: candle (default), manuscript or heraldry
 cover: /images/llm-agents/cover.svg        # optional: thumbnail in the Writing list
 hero:                                       # optional: figure under the title, above the text
   src: /images/llm-agents/hero.svg
@@ -48,7 +47,9 @@ Write the article below the metadata using Markdown. Its URL will be
 `/writing/llm-agents/`. Add images to `public/images/` and reference them as
 `![Description](/images/example.png)`.
 
-- `draft: true` excludes a post from **both** lists and generated article URLs.
+- `draft: true` excludes a post from **both** lists and generated article URLs,
+  in `npm run dev` as well. To look at a post before it is public, give it
+  `draft: false` and preview it locally: nothing is published until it is pushed.
 - The Writing navigation is always visible. Before the first post, its page shows
   “Notes and essays, coming soon.”
 - `/writing/` lists all articles, each as a card with its `cover`. The About page
@@ -62,33 +63,37 @@ Write the article below the metadata using Markdown. Its URL will be
   top to bottom it holds:
   - the article's title, which appears once the header has scrolled away and links
     back to the top;
-  - the `##` headings, with the part being read marked (`###` headings structure
-    the text but are not listed);
-  - a small drawing that shows how far the page has been scrolled, with the
-    percentage beside it;
+  - the `##` headings, with a star on the part being read (`###` headings
+    structure the text but are not listed);
+  - a candle in a dish that burns down as the page is read and goes out at the
+    end, and beside it how much of the page is left, counting down from
+    "100% left" to "0% left";
   - the estimated reading time (`readingMinutes()` in `src/lib/posts.ts`: prose at
     230 words a minute plus 12 seconds per figure; code blocks are not counted).
 
-  The rail has three looks, set per post with `rail:` in the metadata
-  (`src/lib/rail.ts`):
+  There is one rail, the same for every post; a post cannot choose or restyle it.
 
-  | `rail:` | The part being read | Progress | Colour |
-  | --- | --- | --- | --- |
-  | `candle` (default) | a star | a candle in a dish burns down and goes out at the end; the figure beside it counts down, from "100% left" to "0% left" | the orange of its flame |
-  | `manuscript` | a pointing hand in place of the part's red Roman numeral | a quill draws a line | rubric red |
-  | `heraldry` | a filled shield | the blade of a sword fills | azure |
+  The rail is meant to sit on the page like type. It is set in EB Garamond, the
+  candle is a line drawing in the ink of the text, and there is one spot of
+  colour: the orange of the flame, and of the star. No gradients, glow or shadow.
+  The article beside it is not touched: links keep the site's blue, and so does
+  the reading line on small screens.
 
-  A look spends its colour on its marks only. The article beside it is not
-  touched: links keep the site's blue, and so does the reading line on small
-  screens.
-
-  The candle is a line drawing, and is meant to sit on the page like type: lines
-  in the ink of the text, the flame as the one spot of colour, no gradients, glow
-  or shadow. A shaded, lifelike candle was tried and stood out from the flat page
-  like a sticker. Its straight lines are boxes with square corners, which browsers
-  snap to whole pixels; rounded boxes and SVG strokes are not snapped, and turn
-  grey and soft on a display scaled to 125% or 150%. Check a change to it at those
+  The candle's straight lines are boxes with square corners, which browsers snap
+  to whole pixels; rounded boxes and SVG strokes are not snapped, and turn grey
+  and soft on a display scaled to 125% or 150%. Check a change to it at those
   scales.
+
+  What was tried on the way here and dropped, so that it is not tried again:
+  - a progress bar made of `░▓` characters in a monospace face: it read as
+    borrowed from another site;
+  - a shaded, lifelike candle on a brass candlestick, with a glow: it stood out
+    from the flat page like a sticker;
+  - hour rings on the candle: they made a tall candle read as a thermometer;
+  - links and footnote marks in the candle's colour: bronze text muddied the page;
+  - two more looks to choose from per post, a manuscript (red Roman numerals, a
+    pointing hand, a quill) and heraldry (shields, a sword): removed in favour of
+    one template. They are in the git history, last at commit `4cee885`.
 
   All of it is driven by CSS scroll timelines, not by a script; browsers without
   them show the contents and the reading time, and leave out the rest. The rail
@@ -101,8 +106,8 @@ Write the article below the metadata using Markdown. Its URL will be
   captions, and everything inside a figure. Code is in Geist Mono. Headings were
   tried in Garamond and went back to Inter: a serif heading between sans
   paragraphs read as a change of voice, and the outline became harder to follow.
-  A new look for the rail should keep to this: serif in the rail and the title
-  only, one colour, and nothing that changes a figure.
+  A change to the template should keep to this: serif in the rail and the title
+  only, one warm colour, and nothing that changes a figure.
 - Footnotes are set as a small numbered list under the label "References".
 - The included template is a draft and is never published by default.
 
@@ -158,11 +163,9 @@ from the `figure` directive above, or inline as `![Description](/images/x.svg)`.
 ## Preview article typography
 
 While the development server is running, open `/preview/article/` to see the draft
-sample in the actual article layout, rail included. To compare the looks of the
-rail on a real article, open `/preview/rail/candle/`, `/preview/rail/manuscript/` or
-`/preview/rail/heraldry/`; a switch in the corner moves between them. These routes
-are excluded from production builds and have `noindex` metadata. They are not
-linked from the public Writing list.
+sample in the actual article layout, rail included. This route is excluded from
+production builds and has `noindex` metadata. It is not linked from the public
+Writing list.
 
 If a change to the post metadata schema (`src/content.config.ts`) does not show
 up in the development server, stop it, delete `.astro/` and `node_modules/.astro/`,

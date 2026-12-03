@@ -14,8 +14,7 @@ Everything below renders at build time — never add a `<script>` to a post.
 title: "The title"
 description: "One sentence, used for search results and the archive list."
 date: 2026-09-21
-draft: true   # flip to false to publish
-rail: candle  # optional: the look of the rail — candle (default), manuscript or heraldry
+draft: false  # true keeps an unfinished post out of the site entirely
 cover: /images/<slug>/cover.svg   # optional: 16:10 thumbnail in the Writing list
 hero:                             # optional: figure under the title, above the text
   src: /images/<slug>/hero.svg
@@ -27,8 +26,10 @@ hero:                             # optional: figure under the title, above the 
 
 Open with the hero when the post has one strong picture: it shows before any text.
 
-Draft a new post with `draft: true` so the author can review it at
-`/writing/<slug>/` before it appears in any list, then flip the flag.
+A post with `draft: true` has no page at all, not even in `npm run dev`. To let the
+author review a new post, give it `draft: false` and show it locally at
+`/writing/<slug>/`: nothing is public until the commit is pushed to `main`. The steps
+for publishing a post are in `AGENTS.md`.
 
 ## Syntax
 
@@ -97,20 +98,17 @@ only and mark the one being read, so give the article a few `##` parts whose nam
 they cover and read as a progression; use `###` for the points inside a part (they are not
 listed). Keep `##` headings to 28 characters or fewer; longer ones wrap in the rail.
 
-`rail:` in the metadata picks the look: `candle` (the default; a small line drawing of a candle
-burns down as the page is read, beside a count of what is left), `manuscript` (red Roman
-numerals, a pointing hand, a quill) or `heraldry` (shields, a sword). Leave it out unless the
-author asks for another look. A look has one colour and spends it on its own marks only; the
-article's links stay the site's blue.
+There is one rail, the same for every post: a star marks the part being read, and a small line
+drawing of a candle burns down as the page is read, beside a count of what is left. A post
+cannot choose or restyle it, and there is no metadata for it.
 
-If you change how the rail looks, keep it quiet: ink lines, one small spot of colour, no
-gradients, glow or shadow, and draw straight lines as square-cornered boxes so they stay sharp
-at 125% and 150% display scale (see "The rail" in `README.md`).
+Writing a post never requires touching the layout or its CSS. If the author asks for a change
+to the template itself, read "The article template" in `AGENTS.md` first.
 
 The rail is scroll-driven CSS (`src/styles/rail.css`). Keep it that way: no `<script>` in the
 layout either. The layout sets the article's title and the rail in EB Garamond, and everything
 in the text column in Inter (`##` and `###` headings are bold Inter); don't set fonts or colours
-in a post, and don't restyle figures to match a look.
+in a post, and don't restyle figures to match the rail.
 
 An SVG shown through `<img>` cannot use the page's web fonts: its text is set in whatever
 sans-serif the reader has, and a wider face pushes labels out of their boxes. For a figure with
@@ -134,6 +132,7 @@ The caption.
 
 Always finish with `npm run check`. Plain `npm run build` reuses a cached content
 store, which hides a broken diagram behind an empty but successfully built page;
-`check` clears that cache first and exits non-zero on a bad DOT block.
+`check` clears that cache first and exits non-zero on a bad DOT block. The script uses
+`rm -rf` and does not run on Windows; `AGENTS.md` has the PowerShell equivalent.
 
 To look at the result, `npm run dev` and open the post (`npx astro dev stop` after).
