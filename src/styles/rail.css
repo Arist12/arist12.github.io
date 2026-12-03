@@ -7,7 +7,8 @@
    title, and a hairline along the top of the window shows the reading position instead.
 
    The rail has three looks, chosen per post with `rail:` (src/lib/rail.ts). The first half of this file is
-   what they share; each look has its own section below. They are set in EB Garamond, with one colour each. */
+   what they share; each look has its own section below. They are set in EB Garamond, with one colour each,
+   used for the look's own marks and nowhere else. */
 
 /* How far the page has been scrolled: a whole number of per cent for the figure (--rail-read counts up from
    0, --rail-left counts down from 100), and 0 to 1 for the device. */
@@ -31,25 +32,20 @@
   --rail-quiet: #686a72;
   --rail-faint: #c9cbd2;
   --rail-serif: var(--book);
-  /* Each look has one colour. --rail-accent is for marks and lines; --rail-accent-ink is the same colour
-     dark enough to set text in. The article takes it up as well: links, footnote marks and focus rings in
-     the text use it in place of the site's blue. */
-  --accent: var(--rail-accent-ink);
 }
+/* Each look has one colour of its own, --rail-accent, and spends it on its marks only. The article beside
+   the rail is left alone: its links keep the site's blue whatever the look. */
 .article-page[data-rail="candle"] {
-  /* Candlelight, and the bronze of the candlestick for text. */
-  --rail-accent: #b98524;
-  --rail-accent-ink: #875a0c;
+  /* A flame. It is the only warm colour on the page, which is why it can be this small. */
+  --rail-accent: #de7a36;
 }
 .article-page[data-rail="manuscript"] {
   /* Rubric red, the ink of headings and initials in a manuscript. */
   --rail-accent: #a12d3c;
-  --rail-accent-ink: #a12d3c;
 }
 .article-page[data-rail="heraldry"] {
   /* Azure, the blue of a coat of arms. */
   --rail-accent: #3157cf;
-  --rail-accent-ink: #3157cf;
 }
 .rail {
   display: none;
@@ -115,7 +111,7 @@
   transition: color 0.16s;
 }
 .rail-title:hover {
-  color: var(--rail-accent-ink);
+  color: var(--accent);
 }
 .rail-label {
   color: #8b8e97;
@@ -201,7 +197,7 @@
     inset: 0 0 auto;
     z-index: 5;
     height: 2px;
-    background: var(--rail-accent);
+    background: var(--accent);
     transform: scaleX(0);
     transform-origin: 0 50%;
     pointer-events: none;
@@ -353,18 +349,29 @@
   vertical-align: -1px;
 }
 
-/* Candle. A star lights the part being read. Below, a candle clock: the candle is whole at the top of the
-   page, burns down as the page is read, and goes out at the end. */
-[data-rail="candle"] .rail-title {
-  font-style: italic;
-  font-weight: 400;
-}
+/* Candle. A line drawing in the ink of the page with one spot of colour, the flame; a star in the same
+   colour marks the part being read. The candle is a candle clock: whole at the top of the page, it burns
+   down as the page is read and goes out at the end, and the figure beside it counts what is left.
+
+   The drawing stands in the column of the marks, so the figures beside it line up with the entries above.
+   Its lines are CSS borders rather than SVG strokes: borders snap to whole pixels, and stay sharp wherever
+   the rail happens to land. Nothing here has a gradient or a shadow; it should sit on the page like type. */
 [data-rail="candle"] .rail-label {
-  font-size: 1rem;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-rail="candle"] .rail-tree {
+  margin-top: 0;
+}
+/* With no label above it, the first entry shares a baseline with the first line of the text. */
+@media (min-width: 1260px) {
+  [data-rail="candle"] .article-body > .rail {
+    margin-top: 35.5px;
+  }
 }
 [data-rail="candle"] .rail-tree a {
   --rail-indent: 19px;
@@ -389,93 +396,105 @@
 [data-rail="candle"] .rail-foot {
   display: flex;
   align-items: flex-end;
-  gap: 12px;
+  gap: 10px;
   margin-top: 20px;
 }
 [data-rail="candle"] .rail-figures {
   flex-direction: column;
   align-items: flex-start;
-  gap: 1px;
-  padding-bottom: 3px;
+  gap: 0;
 }
 /* A candle shows what is left, so its figure counts down: 100% at the top of the page, 0% at the end. */
 [data-rail="candle"] .rail-pct::before {
   counter-reset: rail-left var(--rail-left);
   content: counter(rail-left) "%";
-  font-size: 1.5rem;
-  line-height: 1.1;
+  font-size: 1.25rem;
+  line-height: 1.15;
 }
 [data-rail="candle"] .rail-pct::after {
   content: " left";
   color: var(--rail-quiet);
-  font-style: italic;
 }
-/* The candle clock, from the foot up: a brass candlestick, the candle standing in its pan, and the flame.
-   The drawing is lit from the upper left. */
+[data-rail="candle"] .rail-time {
+  font-style: normal;
+}
+/* As wide as a mark, and centred on the same axis. From the foot up: the dish, the candle, the wick, the
+   flame. */
 .rail-candle {
   position: relative;
   flex: none;
-  width: 44px;
-  height: 132px;
+  width: 9px;
+  height: 70px;
 }
-.rail-candle-stick {
+/* A shallow dish on a foot. Its rim is the line the candle stands on. Every straight line of the drawing is
+   a box with square corners: a box with rounded corners is painted as a curve, which is not snapped to the
+   pixel grid and turns grey and soft on a display scaled to 125% or 150%. Only the bowl is a curve. */
+.rail-candle-dish {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 44px;
-  height: 36px;
+  bottom: 1px;
+  left: -3px;
+  width: 15px;
+  height: 5px;
 }
-/* The candle is whole at the top of the page and a stub at the end. Its rings are the hour marks of a candle
-   clock: they are measured from the foot, so they stay in place while the candle shortens from the top.
-   Three layers, from the top one down: the wax lit from within just below the flame, the rings, and the
-   round of the candle. */
+.rail-candle-dish::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--rail-ink);
+  border-top: 0;
+  border-radius: 0 0 7.5px 7.5px / 0 0 4px 4px;
+}
+/* The rim and the foot, as two bars cut from one background. */
+.rail-candle-dish::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1px;
+  background:
+    linear-gradient(var(--rail-ink), var(--rail-ink)) 0 0 / 100% 1px no-repeat,
+    linear-gradient(var(--rail-ink), var(--rail-ink)) 50% 100% / 7px 1px no-repeat;
+}
+/* The candle is 48px tall at the top of the page and an 8px stub at the end. It carries no marks: hour
+   rings were tried, and made a tall candle read as a thermometer. */
 .rail-candle-wax {
   position: absolute;
-  bottom: 28px;
-  left: 15px;
-  width: 14px;
-  height: calc(13px + (1 - var(--rail-progress)) * 58px);
-  border-radius: 7px / 2.2px;
-  background:
-    linear-gradient(to bottom, rgb(255 200 104 / 0.55), rgb(255 220 150 / 0.2) 11px, transparent 24px),
-    repeating-linear-gradient(to top, transparent 0 10.4px, rgb(116 96 58 / 0.3) 10.4px 11px, rgb(255 255 255 / 0.55) 11px 11.8px),
-    linear-gradient(90deg, #d3c5a1, #f1e8d1 15%, #fffdf6 34%, #f8f1df 56%, #e4d8b9 82%, #c5b68f);
-  box-shadow: inset 0 0 0 0.5px rgb(116 96 58 / 0.4);
+  bottom: 6px;
+  left: 1px;
+  width: 7px;
+  height: calc(8px + (1 - var(--rail-progress)) * 40px);
+  border: 1px solid var(--rail-ink);
+  border-bottom: 0;
 }
-/* The top of the candle: its rim, the pool of melted wax, and the drops that ran down the side. */
-.rail-candle-top {
+/* The wick. */
+.rail-candle-wax::before {
+  content: "";
   position: absolute;
-  top: -2.6px;
-  left: -2px;
-  width: 18px;
-  height: 15px;
+  bottom: calc(100% + 1px);
+  left: calc(50% - 0.5px);
+  width: 1px;
+  height: 3px;
+  background: var(--rail-ink);
 }
-.rail-candle-glow {
-  position: absolute;
-  bottom: calc(100% - 14px);
-  left: calc(50% - 32px);
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(246 190 84 / 0.4), rgb(246 190 84 / 0.16) 45%, rgb(246 190 84 / 0.05) 72%, transparent);
-}
-/* The wick stands in the pool; the flame and, at the end, the smoke rise from it. */
-.rail-candle-wick,
 .rail-candle-flame,
 .rail-candle-smoke {
   position: absolute;
-  bottom: calc(100% - 2.2px);
-  left: calc(50% - 10px);
-  width: 20px;
-  height: 34px;
+  bottom: calc(100% + 2px);
+  left: calc(50% - 4.5px);
+  width: 9px;
+  height: 13px;
+}
+.rail-candle-flame {
+  fill: var(--rail-accent);
 }
 .rail-candle-smoke {
+  fill: none;
+  stroke: #a9abb3;
+  stroke-width: 1;
+  stroke-linecap: round;
   opacity: 0;
 }
 /* At the very end of the page the flame goes out and leaves a thread of smoke. */
 @supports (animation-timeline: scroll()) {
-  .rail-candle-flame,
-  .rail-candle-glow {
+  .rail-candle-flame {
     animation: rail-flame linear both;
     animation-timeline: var(--page-scroll);
   }

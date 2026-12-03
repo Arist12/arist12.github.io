@@ -74,12 +74,21 @@ Write the article below the metadata using Markdown. Its URL will be
 
   | `rail:` | The part being read | Progress | Colour |
   | --- | --- | --- | --- |
-  | `candle` (default) | a star | a candle on a brass candlestick burns down and goes out at the end; its figure counts down, from "100% left" to "0% left" | candlelight gold |
+  | `candle` (default) | a star | a candle in a dish burns down and goes out at the end; the figure beside it counts down, from "100% left" to "0% left" | the orange of its flame |
   | `manuscript` | a pointing hand in place of the part's red Roman numeral | a quill draws a line | rubric red |
   | `heraldry` | a filled shield | the blade of a sword fills | azure |
 
-  The colour of the look carries into the article: links and footnote marks in the
-  text use it, and so does the reading line on small screens.
+  A look spends its colour on its marks only. The article beside it is not
+  touched: links keep the site's blue, and so does the reading line on small
+  screens.
+
+  The candle is a line drawing, and is meant to sit on the page like type: lines
+  in the ink of the text, the flame as the one spot of colour, no gradients, glow
+  or shadow. A shaded, lifelike candle was tried and stood out from the flat page
+  like a sticker. Its straight lines are boxes with square corners, which browsers
+  snap to whole pixels; rounded boxes and SVG strokes are not snapped, and turn
+  grey and soft on a display scaled to 125% or 150%. Check a change to it at those
+  scales.
 
   All of it is driven by CSS scroll timelines, not by a script; browsers without
   them show the contents and the reading time, and leave out the rest. The rail

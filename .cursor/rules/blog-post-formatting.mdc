@@ -97,10 +97,15 @@ only and mark the one being read, so give the article a few `##` parts whose nam
 they cover and read as a progression; use `###` for the points inside a part (they are not
 listed). Keep `##` headings to 28 characters or fewer; longer ones wrap in the rail.
 
-`rail:` in the metadata picks the look: `candle` (the default; a candle burns down as the page
-is read, beside a count of what is left), `manuscript` (red Roman numerals, a pointing hand, a quill) or `heraldry` (shields, a
-sword). Leave it out unless the author asks for another look. Each look has one colour, which
-the article's links take up as well.
+`rail:` in the metadata picks the look: `candle` (the default; a small line drawing of a candle
+burns down as the page is read, beside a count of what is left), `manuscript` (red Roman
+numerals, a pointing hand, a quill) or `heraldry` (shields, a sword). Leave it out unless the
+author asks for another look. A look has one colour and spends it on its own marks only; the
+article's links stay the site's blue.
+
+If you change how the rail looks, keep it quiet: ink lines, one small spot of colour, no
+gradients, glow or shadow, and draw straight lines as square-cornered boxes so they stay sharp
+at 125% and 150% display scale (see "The rail" in `README.md`).
 
 The rail is scroll-driven CSS (`src/styles/rail.css`). Keep it that way: no `<script>` in the
 layout either. The layout sets the article's title and the rail in EB Garamond, and everything
